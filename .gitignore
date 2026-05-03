@@ -1,0 +1,10 @@
+# .gitignore
+bin/
+obj/
+appsettings.Development.json
+.vs/
+.vscode/
+*.user
+*.suo
+*.db
+.log

@@ -1,0 +1,6 @@
+@crews_backend_HostAddress = http://localhost:5038
+
+GET {{crews_backend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
