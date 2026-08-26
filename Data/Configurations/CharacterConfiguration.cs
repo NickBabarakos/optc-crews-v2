@@ -9,9 +9,7 @@ public class CharacterConfiguration : IEntityTypeConfiguration<Character>
 {
     public void Configure(EntityTypeBuilder<Character> builder)
     {
-            builder.Property(b => b.Abilities).HasColumnType("jsonb");
             builder.Property(b=> b.Family).HasColumnType("jsonb");
             builder.Property(b=> b.Tags).HasColumnType("jsonb");
-            builder.Property(b=> b.Evolution).HasColumnType("jsonb");
     }
 }

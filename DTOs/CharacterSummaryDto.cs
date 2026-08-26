@@ -16,11 +16,15 @@ public record CharacterSummaryDto
     public int MaxATK {get; set;}
     public int MaxRCV {get; set;}
 
+    public List<string>? PotentialAbilities {get; set;} 
+    public bool HasLimitBreakPlus {get; set;}
+    public bool HasRumbleLimitBreakPlus {get; set;}
+
     public FamilyDto Family {get; set;} = new();
     public TagsDto Tags {get; set;} = new();
-
-    public EvolutionDto? Evolution {get; set;} 
-
+    public EvolutionDto? Evolution {get; set;}
+    public IEnumerable<ShopItemDto>? UnitItems {get; set;}
+    public IEnumerable<ShopItemDto>? SkullItems {get; set;}
 }
 
 public record FamilyDto
@@ -37,6 +41,19 @@ public record TagsDto
 
 public record EvolutionDto
 {
-    public int? PreEvolutionId {get; set;}
-    public int? SuperEvolutionId {get; set;}
+    public int? PreEvoloutionId {get; set;}
+    public SuperEvolutionDetailsDto? SuperEvolution {get; set; }
+}
+
+public record SuperEvolutionDetailsDto
+{
+    public int Id {get; set;}
+    public List<string> Evolvers {get; set;} = [];
+}
+
+public record ShopItemDto
+{
+    public string Shop {get; set;} = string.Empty;
+    public int Price {get; set;}
+    public string Currency {get; set;} = string.Empty;
 }

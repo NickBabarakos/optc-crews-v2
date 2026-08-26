@@ -2,7 +2,6 @@
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using crews_backend.Models.GeneralInfoStructures;
-using crews_backend.Models.UnitStructures;
 
 #nullable disable
 

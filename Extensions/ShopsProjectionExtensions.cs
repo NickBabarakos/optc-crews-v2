@@ -16,12 +16,12 @@ public static class ShopsProjectionExtensions
 
         return new ShopsDetailDto
         {
-            Rayleigh_Bazaar = MapToShopDto(allItems, Shop.Rayleigh_Bazaar),
-            Kizuna_Shop = MapToShopDto(allItems, Shop.Kizuna_Shop),
-            Treasure_Bazaar = MapToShopDto(allItems, Shop.Treasure_Bazaar),
-            Rumble_Shop = MapToShopDto(allItems, Shop.Rumble_Shop),
-            PKA_Ticket_Exchange = MapToShopDto(allItems, Shop.PKA_Ticket_Exchange),
-            Medal_Exchange = MapToShopDto(allItems, Shop.Medal_Exchange)
+            RayleighBazaar = MapToShopDto(allItems, Shop.Rayleigh_Bazaar),
+            KizunaShop = MapToShopDto(allItems, Shop.Kizuna_Shop),
+            TreasureBazaar = MapToShopDto(allItems, Shop.Treasure_Bazaar),
+            RumbleShop = MapToShopDto(allItems, Shop.Rumble_Shop),
+            PkaTicketExchange = MapToShopDto(allItems, Shop.PKA_Ticket_Exchange),
+            MedalExchange = MapToShopDto(allItems, Shop.Medal_Exchange)
         };
     }
 

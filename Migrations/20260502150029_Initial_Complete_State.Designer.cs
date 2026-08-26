@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using crews_backend.Data;
 using crews_backend.Models.GeneralInfoStructures;
-using crews_backend.Models.UnitStructures;
 
 #nullable disable
 
@@ -35,7 +34,7 @@ namespace crews_backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<Abilities>("Abilities")
+                    b.Property<string>("Abilities")
                         .HasColumnType("jsonb");
 
                     b.Property<string>("Category")

@@ -1,8 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Collections.Generic;
 using crews_backend.Models.GeneralInfoStructures;
-using crews_backend.Models.UnitAbilities;
-using crews_backend.Models.UnitStructures;
 
 namespace crews_backend.Models;
 
@@ -23,14 +21,19 @@ public class Character
     public int MaxATK {get; set;}
     public int MaxRCV {get; set;}
 
+    public List<string>? PotentialAbilities {get; set;} 
+
+    //Limit Break Expansion Flags
+    public bool HasLimitBreakPlus {get; set;} = false;
+    public bool HasRumbleLimitBreakPlus {get; set;} = false; 
+
     //Family & Tags
     public Family Family {get; set;} = new();       
     public Tags? Tags {get; set;}   
 
-    public Evolution? Evolution {get; set;}            
-
-    public Abilities? Abilities {get; set;} = new(); 
-
+    //Navigation Properties
+    public CharacterEvolution? PreEvolutionLink {get; set;}
+    public CharacterEvolution? SuperEvolutionLink {get; set;}      
     public ICollection<ShopItem>? ShopItems {get; set;} 
 
 

@@ -15,6 +15,10 @@ public class AppDbContext: DbContext
 
     public DbSet<ShopItem> ShopItems {get; set;}
 
+    public DbSet<Banners> Banners {get; set;}
+
+    public DbSet<CharacterEvolution> CharacterEvolutions {get; set;}
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {          
         base.OnModelCreating(modelBuilder);

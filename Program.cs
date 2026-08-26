@@ -32,6 +32,12 @@ builder.Services.AddCors(options =>
     );
 });
 
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -44,6 +50,7 @@ app.UseHttpsRedirection();
 app.UseCors("AllowedFrontend");
 
 app.UseAuthorization();
+app.UseResponseCompression();
 app.MapControllers();
 
 app.Run();

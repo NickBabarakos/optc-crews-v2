@@ -18,12 +18,18 @@ The project follows a **Code-First** approach:
 `GET api/characters`
 Returns an array of all characters containing all essential properties needed for searching and filtering within the character catalog.
 
-### 2. Character Detailed Properties
-` GET api/characters/{id}`
-Returns extended metadata and specific character details (such as full abilities and shop information). This endpoint is designed to fetch detailed information when a user opens a character's modal or profile, keeping the initial list load lightweight.
-
-### 3. Shop Items
+### 2. Shop Items
+`GET api/shops`
 Returns a structured object containing all available shop items (units and skulls) grouped by their respective in-game shops.
+
+### 3. Banners
+`GET api/banners`
+Returns all tavern banners containing complete structural details: 
+- **Metadata:** Banner type, title, banner image, duration (`StartDate`, `EndDate`) and exclusive drop chances.
+- **New Units:** Quick IDs and counts for newly debuted Legends & Rare Recruits.
+- **Character Pools:** Recruitable character IDs per category and rate-boosted units.
+- **Step Breakdown:** Multi-pull mechanics (discounts, guaranteed posters, red poster rates and pool sizes)
+- **Step Gifts:** Additional reward items tied to specific pull steps. 
 
 ---
 *Note: This project is under active development.*

@@ -32,39 +32,39 @@ public static class CharacterProjectionExtensions
                 Form1 = (c.Tags != null && c.Tags.Form1 != null) ? c.Tags.Form1 : new List<string>(),
                 Form2 = c.Tags != null ? c.Tags.Form2 : null
             },
-            Evolution = c.Evolution != null? new EvolutionDto
+            PotentialAbilities = c.PotentialAbilities,
+            HasLimitBreakPlus = c.HasLimitBreakPlus,
+            HasRumbleLimitBreakPlus = c.HasRumbleLimitBreakPlus,
+            Evolution = (c.SuperEvolutionLink != null || c.PreEvolutionLink != null) 
+                ? new EvolutionDto
+                {
+                    PreEvoloutionId = c.PreEvolutionLink != null 
+                        ? c.PreEvolutionLink.PreEvolutionId 
+                        : null, 
+                    SuperEvolution = c.SuperEvolutionLink != null 
+                        ? new SuperEvolutionDetailsDto
+                        {
+                            Id = c.SuperEvolutionLink.SuperEvolutionId,
+                            Evolvers = c.SuperEvolutionLink.Evolvers
+                        }
+                        : null
+                }: null,
+        UnitItems = c.ShopItems!
+            .Where(si => si.ItemType == ItemType.Unit)
+            .Select(si => new ShopItemDto
             {
-                PreEvolutionId = c.Evolution.PreEvolutionId,
-                SuperEvolutionId = c.Evolution.SuperEvolutionId
-            } : null
+                Shop = si.Shop.ToString(),
+                Price = si.Price,
+                Currency = si.Currency.ToString()
+            }).ToList(),
+        SkullItems = c.ShopItems!
+            .Where(si=> si.ItemType == ItemType.Skull)
+            .Select(si => new ShopItemDto
+            {
+                Shop = si.Shop.ToString(),
+                Price = si.Price,
+                Currency = si.Currency.ToString()
+            }).ToList()
         });
     } 
-
-    public static IQueryable<CharacterDetailDto> CharacterDetailDto(this IQueryable<Character> query)
-    {
-        return query.Select(c => new CharacterDetailDto
-        {
-            Id = c.Id,
-            Abilities = c.Abilities,
-
-            UnitItems = (c.ShopItems ?? new List<ShopItem>())
-                .Where(si => si.ItemType == ItemType.Unit)
-                .Select(si=> new ShopItemDto
-                {
-                    Shop = si.Shop.ToString(),
-                    Price = si.Price,
-                    Currency = si.Currency.ToString()
-                }).ToList(),
-            
-            SkullItems = (c.ShopItems ?? new List<ShopItem>())
-                .Where(si => si.ItemType == ItemType.Skull)
-                .Select(si => new ShopItemDto
-                {
-                    Shop = si.Shop.ToString(),
-                    Price = si.Price,
-                    Currency = si.Currency.ToString()
-                }).ToList()
-            
-        });
-    }
 }
