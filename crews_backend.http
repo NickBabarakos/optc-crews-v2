@@ -1,6 +1,13 @@
 @crews_backend_HostAddress = http://localhost:5038
 
-GET {{crews_backend_HostAddress}}/weatherforecast/
+### 1. Get All Banners
+GET {{crews_backend_HostAddress}}/api/banners
 Accept: application/json
 
-###
+### 2. Get All Characters
+GET {{crews_backend_HostAddress}}/api/characters
+Accept: application/json 
+
+### 3. Get All Shop Entries
+GET {{crews_backend_HostAddress}}/api/shops
+Accept: application/json 

@@ -18,26 +18,19 @@ public class BannersController : ControllerBase
         _context = context;
     }
 
+    //Retrieves all banners.
     [HttpGet]
     public async Task<IActionResult> GetAllBanners()
     {
         var rawbanners = await _context.Banners
             .AsNoTracking()
             .ToListAsync();
-        
-        if (rawbanners == null || rawbanners.Count == 0)
-        {
-            return NotFound("No Banners Found in the DB");
-        }
 
-        var banners = rawbanners.AsQueryable()
-            .BannerDetailDto()
+        var banners = rawbanners
+            .Select(b=> b.ToDetailDto())
             .ToList();
 
-
-        
-        return Ok(new { banners});
-        
-    }
+        return Ok(new { banners });
+}
     
 }

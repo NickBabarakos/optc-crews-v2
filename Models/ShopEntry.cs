@@ -8,8 +8,6 @@ public enum Shop
     Rumble_Shop,
     PKA_Ticket_Exchange,
     Medal_Exchange
-
-    
 }
 
 public enum Currency
@@ -23,19 +21,32 @@ public enum Currency
     Gems
 }
 
-public enum ItemType
+public enum ShopEntryType
 {
     Unit,
-    Skull
+    Skull,
+    Item,
+    Chest
 }
 
-public class ShopItem
+
+public class ShopEntry
 {
     public int Id {get; set;}
-    public int CharId {get; set;}                    //Foreign Key
-    public Character Character {get; set;} = null!;  //Reference Navigation
-    public ItemType ItemType {get; set;}
     public Shop Shop {get; set;}
-    public int Price {get; set;}
     public Currency Currency {get; set;}
+    public int Price {get; set;}
+
+    public int Quantity{get; set;} = 1;
+    public int? PurchaseLimit {get; set;}
+    public bool IsLimited {get; set;} = false;
+
+    public ShopEntryType EntryType {get; set;}
+
+    public int? CharacterId {get; set;}
+    public Character? Character {get; set;}
+
+    public int? ItemId {get; set;}
+    public GameItem? Item {get; set;}
+
 }

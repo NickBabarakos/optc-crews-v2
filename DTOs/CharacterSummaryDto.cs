@@ -2,58 +2,58 @@ namespace crews_backend.DTOs;
 
 public record CharacterSummaryDto
 {
-    public int Id {get; set;} 
-    public string UnitType {get; set;} = string.Empty;
-    public string Name {get; set;} = string.Empty;
-    public string ImageUrl {get; set;} = string.Empty;
-    public string Category {get; set;} = string.Empty;
-    public List<string> Type {get; set;} = [];
-    public List<string> Classes {get; set;} = [];
-    public string Stars {get; set;} = string.Empty;
-    public int Cost {get; set;}
+    public int Id {get; init;} 
+    public string UnitType {get; init;} = string.Empty;
+    public string Name {get; init;} = string.Empty;
+    public string ImageUrl {get; init;} = string.Empty;
+    public string Category {get; init;} = string.Empty;
+    public List<string> Type {get; init;} = [];
+    public List<string> Classes {get; init;} = [];
+    public string Stars {get; init;} = string.Empty;
+    public int Cost {get; init;}
 
-    public int MaxHP {get; set;}
-    public int MaxATK {get; set;}
-    public int MaxRCV {get; set;}
+    public int MaxHP {get; init;}
+    public int MaxATK {get; init;}
+    public int MaxRCV {get; init;}
 
-    public List<string>? PotentialAbilities {get; set;} 
-    public bool HasLimitBreakPlus {get; set;}
-    public bool HasRumbleLimitBreakPlus {get; set;}
+    public List<string>? PotentialAbilities {get; init;} 
+    public bool HasLimitBreakPlus {get; init;}
+    public bool HasRumbleLimitBreakPlus {get; init;}
 
-    public FamilyDto Family {get; set;} = new();
-    public TagsDto Tags {get; set;} = new();
-    public EvolutionDto? Evolution {get; set;}
-    public IEnumerable<ShopItemDto>? UnitItems {get; set;}
-    public IEnumerable<ShopItemDto>? SkullItems {get; set;}
+    public FamilyDto Family {get; init;} = new();
+    public TagsDto Tags {get; init;} = new();
+    public EvolutionDto? Evolution {get; init;}
+    public IEnumerable<ShopItemDto>? UnitItems {get; init;}
+    public IEnumerable<ShopItemDto>? SkullItems {get; init;}
 }
 
 public record FamilyDto
 {
-    public List<string> Form1 {get; set;} = [];
-    public List<string>? Form2 {get; set;}
+    public List<string> Form1 {get; init;} = [];
+    public List<string>? Form2 {get; init;}
 }
 
 public record TagsDto
 {
-    public List<string> Form1 {get; set;} = [];
-    public List<string>? Form2 {get; set;}
+    public List<string> Form1 {get; init;} = [];
+    public List<string>? Form2 {get; init;}
 }
 
 public record EvolutionDto
 {
-    public int? PreEvoloutionId {get; set;}
-    public SuperEvolutionDetailsDto? SuperEvolution {get; set; }
+    public int? PreEvolutionId {get; init;}
+    public SuperEvolutionDetailsDto? SuperEvolution {get; init; }
 }
 
 public record SuperEvolutionDetailsDto
 {
-    public int Id {get; set;}
-    public List<string> Evolvers {get; set;} = [];
+    public int Id {get; init;}
+    public List<string> Evolvers {get; init;} = [];
 }
 
 public record ShopItemDto
 {
-    public string Shop {get; set;} = string.Empty;
-    public int Price {get; set;}
-    public string Currency {get; set;} = string.Empty;
+    public string Shop {get; init;} = string.Empty;
+    public int Price {get; init;}
+    public string Currency {get; init;} = string.Empty;
 }

@@ -1,59 +1,64 @@
 using crews_backend.DTOs;
 using crews_backend.Models;
-using Microsoft.EntityFrameworkCore;
-
 
 namespace crews_backend.Extensions;
 
 public static class BannerProjectionExtensions
 {
-    public static IQueryable<BannerDetailDto> BannerDetailDto(this IQueryable<Banners> query)
+    public static BannerDetailDto ToDetailDto(this Banner b)
     {
-        return query.Select(b => new BannerDetailDto
+        return new BannerDetailDto
         {
-            Id =  b.Id,
+            //Primitive scalar properties
+            Id = b.Id,
             Title = b.Title,
             BannerType = b.BannerType,
             ImageUrl = b.ImageUrl,
             StartDate = b.StartDate,
             EndDate = b.EndDate,
             ExclusiveChance = b.ExclusiveChance,
-            NewCharactersIds = new NewCharactersIdsDto
+            
+            //JSONB 1-to-1 Objects
+            NewCharactersIds = b.NewCharactersIds != null ? new NewCharactersIdsDto
             {
                 NewLegendsIds = b.NewCharactersIds.NewLegendsIds,
                 NewRareRecruitsIds = b.NewCharactersIds.NewRareRecruitsIds
-                
-            },
-            NewCharacterCount = new NewCharacterCountDto
+            } : new NewCharactersIdsDto(),
+
+            NewCharacterCount = b.NewCharacterCount != null ? new NewCharacterCountDto
             {
                 NewLegendCount = b.NewCharacterCount.NewLegendCount,
                 NewRareRecruitCount = b.NewCharacterCount.NewRareRecruitCount
-            },
-            RecruitableChars = b.RecruitableChars.Select(rc => new RecruitableCharsDto
+            } : new NewCharacterCountDto(),
+
+            //JSONB Collections 
+            RecruitableChars = (b.RecruitableChars ?? []).Select(rc => new RecruitableCharsDto
             {
                 Category = rc.Category,
-                Ids = rc.Ids,
+                Ids = rc.Ids ?? [],
                 RateBoosted = rc.RateBoosted
             }),
-            Steps = b.Steps.Select(s => new StepsDto
+
+            //Nested JSONB Collections 
+            Steps = (b.Steps ?? []).Select(s => new StepsDto
             {
-                StepNumbers = s.StepNumbers,
+                StepNumbers = s.StepNumbers ?? [],
                 StepType = s.StepType,
-                LastPosterLabels = s.LastPosterLabels,
-                NewLegendRates = s.NewLegendRates,
-                NewRareRecruitRates = s.NewRareRecruitRates,
-                Discount = s.Discount,
                 LegendPoolCount = s.LegendPoolCount,
-                AllPostersRedChance = s.AllPostersRedChance,
-                RareRecruitPoolCount = s.RareRecruitPoolCount
+                RareRecruitPoolCount = s.RareRecruitPoolCount,
+    
+                CharacterRates = (s.CharacterRates ?? []).Select(cr => new CharacterRateDto
+                    {
+                        Ids = cr.Ids ?? [],
+                        Chances = cr.Chances ?? []
+                    })
             }),
-            Gifts = b.Gifts.Select(g => new GiftsDto
+
+            Gifts = (b.Gifts ?? []).Select(g => new GiftsDto
             {
                 Item = g.Item,
-                Steps = g.Steps
+                Steps = g.Steps ?? []
             })
-        });
-        
+        };
     }
-    
 }

@@ -1,52 +1,104 @@
-using System.Linq;
-using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using crews_backend.DTOs;
 using crews_backend.Models;
-using Microsoft.EntityFrameworkCore;
-
 
 namespace crews_backend.Extensions;
 
 public static class ShopsProjectionExtensions
 {
-    public static async Task<ShopsDetailDto> ToShopsDetailDtoAsync(this IQueryable<ShopItem> query)
+    public static ShopCatalogDto ToShopCatalogDto(this IEnumerable<ShopEntry> entries)
     {
-        //Fetching all ShopItems to memory
-        var allItems = await query.ToListAsync();
-
-        return new ShopsDetailDto
+        return new ShopCatalogDto
         {
-            RayleighBazaar = MapToShopDto(allItems, Shop.Rayleigh_Bazaar),
-            KizunaShop = MapToShopDto(allItems, Shop.Kizuna_Shop),
-            TreasureBazaar = MapToShopDto(allItems, Shop.Treasure_Bazaar),
-            RumbleShop = MapToShopDto(allItems, Shop.Rumble_Shop),
-            PkaTicketExchange = MapToShopDto(allItems, Shop.PKA_Ticket_Exchange),
-            MedalExchange = MapToShopDto(allItems, Shop.Medal_Exchange)
+            //Table with all the copies in the shops
+            Copies = entries
+                .Where(e => e.EntryType == ShopEntryType.Unit && e.Character != null) 
+                .GroupBy(e => e.Character!.Id) //Grouped by the Character Id of the copy
+                .Select(g => 
+                    {
+                        var character = g.First().Character!;
+                        return new CharacterShopItemDto
+                        {
+                            CharacterId = g.Key,
+                            Name = character.Name,
+                            Type = "Copy",
+                            ImageUrl = character.ImageUrl,
+                            Shops = g.Select(MapToListingDto).ToList() //We create a table with all the shops the item appears
+                        };
+                }).ToList(),
+
+            //Table with all the skulls in the shops
+            Skulls = entries
+                .Where(e => e.EntryType == ShopEntryType.Skull && e.Character != null)
+                .GroupBy(e => e.Character!.Id) //Grouped by the Character Id the skull belongs to 
+                .Select(g =>  new SkullShopItemDto
+                    {
+                        CharacterId = g.Key,
+                        Name = $"{g.First().Character!.Name} Skull",
+                        Type = "Skull",
+                        ImageUrl =  $"/evolvers_icons/skull-{g.Key}", //Custom path for the skull image
+                        Shops = g.Select(MapToListingDto).ToList()
+            }).ToList(),
+
+            //Table with all the generic items of the game in the shops
+            GameItems = entries
+                .Where(e => e.EntryType == ShopEntryType.Item && e.Item != null)
+                .GroupBy(e => e.Item!.Id)
+                .Select(g =>{  
+                    var item = g.First().Item!;
+                    
+                    return new GenericShopItemDto
+                    {
+                        ItemId = g.Key,
+                        Name = item.Name,
+                        Type = item.Category,
+                        ImageUrl = item.ImageUrl,
+                        Shops = g.Select(MapToListingDto).ToList()
+                    };
+            }).ToList(),
+
+            //Table with all the chests that contain items 
+            Chests = entries
+                .Where(e => e.EntryType == ShopEntryType.Chest && e.Item != null)
+                .GroupBy(e => e.Item!.Id)
+                .Select(g =>
+                {
+                    var item = g.First().Item!;
+                    return new ChestShopItemDto
+                    {
+                        ItemId = g.Key,
+                        Name = item.Name,
+                        Type ="Chest",
+                        ImageUrl = item.ImageUrl,
+                        Contents = (item.Contents ?? []).Select(MapToChestContentDto).ToList(), //We create a table with all the items in the chest
+                        Shops = g.Select(MapToListingDto).ToList()
+                    };
+                })
+                .ToList()
         };
     }
 
-//Helper function
-private static ShopDto MapToShopDto(List<ShopItem> items, Shop shopType)
+    private static ShopListingDto MapToListingDto(ShopEntry entry)
     {
-        return new ShopDto
+        return new ShopListingDto
         {
-            Units = items
-                .Where(i => i.Shop == shopType && i.ItemType == ItemType.Unit)
-                .Select(i => new ShopItemInfoDto
-                {
-                    CharId = i.CharId,
-                    Price = i.Price,
-                    Currency = i.Currency.ToString()
-                }).ToList(),
-            
-            Skulls = items 
-                .Where(i => i.Shop == shopType && i.ItemType == ItemType.Skull)
-                .Select(i => new ShopItemInfoDto
-                {
-                    CharId = i.CharId,
-                    Price = i.Price,
-                    Currency = i.Currency.ToString()
-                }).ToList()
+            ShopEntryId = entry.Id,
+            Shop = entry.Shop.ToString(),
+            Price = entry.Price,
+            Currency = entry.Currency.ToString(),
+            Limit = entry.PurchaseLimit,
+            Quantity = entry.Quantity,
+            IsLimited = entry.IsLimited
+        };
+    }
+
+    private static ChestContentDto MapToChestContentDto (ChestContent entry)
+    {
+        return new ChestContentDto
+        {
+            Name = entry.Name,
+            Quantity = entry.Quantity,
+            ImageUrl = entry.ImageUrl
         };
     }
 }

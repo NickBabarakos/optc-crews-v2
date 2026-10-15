@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using crews_backend.Data;
-using crews_backend.Models.GeneralInfoStructures;
 
 #nullable disable
 
@@ -24,7 +23,7 @@ namespace crews_backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("crews_backend.Models.Banners", b =>
+            modelBuilder.Entity("crews_backend.Models.Banner", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -77,10 +76,6 @@ namespace crews_backend.Migrations
                     b.Property<int>("Cost")
                         .HasColumnType("integer");
 
-                    b.Property<Family>("Family")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
                     b.Property<bool>("HasLimitBreakPlus")
                         .HasColumnType("boolean");
 
@@ -105,14 +100,12 @@ namespace crews_backend.Migrations
                         .HasColumnType("text");
 
                     b.PrimitiveCollection<List<string>>("PotentialAbilities")
+                        .IsRequired()
                         .HasColumnType("text[]");
 
                     b.Property<string>("Stars")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<Tags>("Tags")
-                        .HasColumnType("jsonb");
 
                     b.PrimitiveCollection<List<string>>("Type")
                         .IsRequired()
@@ -137,7 +130,7 @@ namespace crews_backend.Migrations
 
                     b.PrimitiveCollection<List<string>>("Evolvers")
                         .IsRequired()
-                        .HasColumnType("jsonb");
+                        .HasColumnType("text[]");
 
                     b.HasKey("PreEvolutionId", "SuperEvolutionId");
 
@@ -150,7 +143,7 @@ namespace crews_backend.Migrations
                     b.ToTable("CharacterEvolutions");
                 });
 
-            modelBuilder.Entity("crews_backend.Models.ShopItem", b =>
+            modelBuilder.Entity("crews_backend.Models.GameItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -158,18 +151,55 @@ namespace crews_backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CharId")
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GameItems");
+                });
+
+            modelBuilder.Entity("crews_backend.Models.ShopEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CharacterId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Currency")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("ItemType")
+                    b.Property<string>("EntryType")
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsLimited")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("ItemId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Price")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PurchaseLimit")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantity")
                         .HasColumnType("integer");
 
                     b.Property<string>("Shop")
@@ -178,16 +208,18 @@ namespace crews_backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CharId");
+                    b.HasIndex("CharacterId");
 
-                    b.ToTable("ShopItems");
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("ShopEntries");
                 });
 
-            modelBuilder.Entity("crews_backend.Models.Banners", b =>
+            modelBuilder.Entity("crews_backend.Models.Banner", b =>
                 {
-                    b.OwnsMany("crews_backend.Models.Gifts", "Gifts", b1 =>
+                    b.OwnsMany("crews_backend.Models.Gift", "Gifts", b1 =>
                         {
-                            b1.Property<int>("BannersId")
+                            b1.Property<int>("BannerId")
                                 .HasColumnType("integer");
 
                             b1.Property<int>("__synthesizedOrdinal")
@@ -202,7 +234,7 @@ namespace crews_backend.Migrations
                                 .IsRequired()
                                 .HasColumnType("integer[]");
 
-                            b1.HasKey("BannersId", "__synthesizedOrdinal");
+                            b1.HasKey("BannerId", "__synthesizedOrdinal");
 
                             b1.ToTable("Banners");
 
@@ -211,12 +243,12 @@ namespace crews_backend.Migrations
                                 .HasColumnType("jsonb");
 
                             b1.WithOwner()
-                                .HasForeignKey("BannersId");
+                                .HasForeignKey("BannerId");
                         });
 
                     b.OwnsOne("crews_backend.Models.NewCharacterCount", "NewCharacterCount", b1 =>
                         {
-                            b1.Property<int>("BannersId")
+                            b1.Property<int>("BannerId")
                                 .HasColumnType("integer");
 
                             b1.Property<int>("NewLegendCount")
@@ -225,7 +257,7 @@ namespace crews_backend.Migrations
                             b1.Property<int>("NewRareRecruitCount")
                                 .HasColumnType("integer");
 
-                            b1.HasKey("BannersId");
+                            b1.HasKey("BannerId");
 
                             b1.ToTable("Banners");
 
@@ -234,12 +266,12 @@ namespace crews_backend.Migrations
                                 .HasColumnType("jsonb");
 
                             b1.WithOwner()
-                                .HasForeignKey("BannersId");
+                                .HasForeignKey("BannerId");
                         });
 
-                    b.OwnsOne("crews_backend.Models.NewCharactersIds", "NewCharactersIds", b1 =>
+                    b.OwnsOne("crews_backend.Models.NewCharactersId", "NewCharactersIds", b1 =>
                         {
-                            b1.Property<int>("BannersId")
+                            b1.Property<int>("BannerId")
                                 .HasColumnType("integer");
 
                             b1.PrimitiveCollection<int[]>("NewLegendsIds")
@@ -248,7 +280,7 @@ namespace crews_backend.Migrations
                             b1.PrimitiveCollection<int[]>("NewRareRecruitsIds")
                                 .HasColumnType("integer[]");
 
-                            b1.HasKey("BannersId");
+                            b1.HasKey("BannerId");
 
                             b1.ToTable("Banners");
 
@@ -257,12 +289,12 @@ namespace crews_backend.Migrations
                                 .HasColumnType("jsonb");
 
                             b1.WithOwner()
-                                .HasForeignKey("BannersId");
+                                .HasForeignKey("BannerId");
                         });
 
-                    b.OwnsMany("crews_backend.Models.RecruitableChars", "RecruitableChars", b1 =>
+                    b.OwnsMany("crews_backend.Models.RecruitableChar", "RecruitableChars", b1 =>
                         {
-                            b1.Property<int>("BannersId")
+                            b1.Property<int>("BannerId")
                                 .HasColumnType("integer");
 
                             b1.Property<int>("__synthesizedOrdinal")
@@ -280,7 +312,7 @@ namespace crews_backend.Migrations
                             b1.PrimitiveCollection<int[]>("RateBoosted")
                                 .HasColumnType("integer[]");
 
-                            b1.HasKey("BannersId", "__synthesizedOrdinal");
+                            b1.HasKey("BannerId", "__synthesizedOrdinal");
 
                             b1.ToTable("Banners");
 
@@ -289,36 +321,20 @@ namespace crews_backend.Migrations
                                 .HasColumnType("jsonb");
 
                             b1.WithOwner()
-                                .HasForeignKey("BannersId");
+                                .HasForeignKey("BannerId");
                         });
 
-                    b.OwnsMany("crews_backend.Models.Steps", "Steps", b1 =>
+                    b.OwnsMany("crews_backend.Models.Step", "Steps", b1 =>
                         {
-                            b1.Property<int>("BannersId")
+                            b1.Property<int>("BannerId")
                                 .HasColumnType("integer");
 
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd()
                                 .HasColumnType("integer");
 
-                            b1.Property<int?>("AllPostersRedChance")
-                                .HasColumnType("integer");
-
-                            b1.PrimitiveCollection<int[]>("Discount")
-                                .HasColumnType("integer[]");
-
-                            b1.PrimitiveCollection<string[]>("LastPosterLabels")
-                                .IsRequired()
-                                .HasColumnType("text[]");
-
                             b1.Property<int>("LegendPoolCount")
                                 .HasColumnType("integer");
-
-                            b1.PrimitiveCollection<decimal[]>("NewLegendRates")
-                                .HasColumnType("numeric[]");
-
-                            b1.PrimitiveCollection<decimal[]>("NewRareRecruitRates")
-                                .HasColumnType("numeric[]");
 
                             b1.Property<int?>("RareRecruitPoolCount")
                                 .HasColumnType("integer");
@@ -331,7 +347,7 @@ namespace crews_backend.Migrations
                                 .IsRequired()
                                 .HasColumnType("text");
 
-                            b1.HasKey("BannersId", "__synthesizedOrdinal");
+                            b1.HasKey("BannerId", "__synthesizedOrdinal");
 
                             b1.ToTable("Banners");
 
@@ -340,7 +356,37 @@ namespace crews_backend.Migrations
                                 .HasColumnType("jsonb");
 
                             b1.WithOwner()
-                                .HasForeignKey("BannersId");
+                                .HasForeignKey("BannerId");
+
+                            b1.OwnsMany("crews_backend.Models.CharacterRate", "CharacterRates", b2 =>
+                                {
+                                    b2.Property<int>("StepBannerId")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<int>("Step__synthesizedOrdinal")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd()
+                                        .HasColumnType("integer");
+
+                                    b2.PrimitiveCollection<decimal[]>("Chances")
+                                        .IsRequired()
+                                        .HasColumnType("numeric[]");
+
+                                    b2.PrimitiveCollection<int[]>("Ids")
+                                        .IsRequired()
+                                        .HasColumnType("integer[]");
+
+                                    b2.HasKey("StepBannerId", "Step__synthesizedOrdinal", "__synthesizedOrdinal");
+
+                                    b2.ToTable("Banners");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("StepBannerId", "Step__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("CharacterRates");
                         });
 
                     b.Navigation("Gifts");
@@ -354,6 +400,62 @@ namespace crews_backend.Migrations
                     b.Navigation("RecruitableChars");
 
                     b.Navigation("Steps");
+                });
+
+            modelBuilder.Entity("crews_backend.Models.Character", b =>
+                {
+                    b.OwnsOne("crews_backend.Models.Family", "Family", b1 =>
+                        {
+                            b1.Property<int>("CharacterId")
+                                .HasColumnType("integer");
+
+                            b1.PrimitiveCollection<List<string>>("Form1")
+                                .IsRequired()
+                                .HasColumnType("text[]");
+
+                            b1.PrimitiveCollection<List<string>>("Form2")
+                                .HasColumnType("text[]");
+
+                            b1.HasKey("CharacterId");
+
+                            b1.ToTable("Characters");
+
+                            b1
+                                .ToJson("Family")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CharacterId");
+                        });
+
+                    b.OwnsOne("crews_backend.Models.Tags", "Tags", b1 =>
+                        {
+                            b1.Property<int>("CharacterId")
+                                .HasColumnType("integer");
+
+                            b1.PrimitiveCollection<List<string>>("Form1")
+                                .IsRequired()
+                                .HasColumnType("text[]");
+
+                            b1.PrimitiveCollection<List<string>>("Form2")
+                                .HasColumnType("text[]");
+
+                            b1.HasKey("CharacterId");
+
+                            b1.ToTable("Characters");
+
+                            b1
+                                .ToJson("Tags")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CharacterId");
+                        });
+
+                    b.Navigation("Family")
+                        .IsRequired();
+
+                    b.Navigation("Tags");
                 });
 
             modelBuilder.Entity("crews_backend.Models.CharacterEvolution", b =>
@@ -375,24 +477,72 @@ namespace crews_backend.Migrations
                     b.Navigation("SuperEvolution");
                 });
 
-            modelBuilder.Entity("crews_backend.Models.ShopItem", b =>
+            modelBuilder.Entity("crews_backend.Models.GameItem", b =>
+                {
+                    b.OwnsMany("crews_backend.Models.ChestContent", "Contents", b1 =>
+                        {
+                            b1.Property<int>("GameItemId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("ImageUrl")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<int>("Quantity")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("GameItemId", "__synthesizedOrdinal");
+
+                            b1.ToTable("GameItems");
+
+                            b1
+                                .ToJson("Contents")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GameItemId");
+                        });
+
+                    b.Navigation("Contents");
+                });
+
+            modelBuilder.Entity("crews_backend.Models.ShopEntry", b =>
                 {
                     b.HasOne("crews_backend.Models.Character", "Character")
-                        .WithMany("ShopItems")
-                        .HasForeignKey("CharId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("ShopEntries")
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("crews_backend.Models.GameItem", "Item")
+                        .WithMany("ShopEntries")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Character");
+
+                    b.Navigation("Item");
                 });
 
             modelBuilder.Entity("crews_backend.Models.Character", b =>
                 {
                     b.Navigation("PreEvolutionLink");
 
-                    b.Navigation("ShopItems");
+                    b.Navigation("ShopEntries");
 
                     b.Navigation("SuperEvolutionLink");
+                });
+
+            modelBuilder.Entity("crews_backend.Models.GameItem", b =>
+                {
+                    b.Navigation("ShopEntries");
                 });
 #pragma warning restore 612, 618
         }

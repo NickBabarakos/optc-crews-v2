@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using crews_backend.Data;
-using crews_backend.DTOs;
 using crews_backend.Extensions;
 
 namespace crews_backend.Controllers;
@@ -17,19 +16,19 @@ public class CharactersController : ControllerBase
         _context = context;
     } 
 
+    //Retrieves all characters with their evolution links and shop entries.
     [HttpGet]
     public async Task<IActionResult> GetAllCharacters()
     {
-        var response = await _context.Characters 
+        var rawcharacters = await _context.Characters 
             .AsNoTracking()
-            .CharacterSummaryDto()
+            .Include(c => c.PreEvolutionLink)
+            .Include(c => c.SuperEvolutionLink)
+            .Include(c => c.ShopEntries)
             .ToListAsync();
-        
-        if(response == null || response.Count == 0)
-        {
-            return NotFound("No chracters found in the db");
-        }  
 
-        return Ok(response);
+        var characters = rawcharacters.Select(c => c.ToSummaryDto()).ToList();
+
+        return Ok(new { characters });
     }
 }

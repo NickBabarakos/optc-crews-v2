@@ -1,62 +1,57 @@
-using crews_backend.Models;
-
 namespace crews_backend.DTOs;
-
 
 public record BannerDetailDto
 {
-    public int Id {get; set;}
-    public string Title {get; set;} = string.Empty;
-    public string BannerType {get; set;} = string.Empty;
-    public string ImageUrl {get; set;} = string.Empty;
-    public DateTimeOffset StartDate {get; set;}
-    public DateTimeOffset EndDate {get; set;}
-    public decimal ExclusiveChance {get; set;}
-    public NewCharactersIdsDto NewCharactersIds {get; set;} = new();
-    public NewCharacterCountDto NewCharacterCount {get; set;} = new();
-    public IEnumerable<RecruitableCharsDto> RecruitableChars {get; set;} = [];
-    public IEnumerable<StepsDto> Steps {get; set;} = [];
-    public IEnumerable<GiftsDto> Gifts {get; set;} = [];
-
-
-
-
+    public int Id { get; init; }
+    public string Title { get; init; } = string.Empty;
+    public string BannerType { get; init; } = string.Empty;
+    public string ImageUrl { get; init; } = string.Empty;
+    public DateTimeOffset StartDate { get; init; }
+    public DateTimeOffset EndDate { get; init; }
+    public decimal ExclusiveChance { get; init; }
+    public NewCharactersIdsDto NewCharactersIds { get; init; } = new();
+    public NewCharacterCountDto NewCharacterCount { get; init; } = new();
+    public IEnumerable<RecruitableCharsDto> RecruitableChars { get; init; } = [];
+    public IEnumerable<StepsDto> Steps { get; init; } = [];
+    public IEnumerable<GiftsDto> Gifts { get; init; } = [];
 }
 
 public record NewCharactersIdsDto
 {
-    public int[]? NewLegendsIds {get; set;}
-    public int[]? NewRareRecruitsIds {get; set;}
+    public int[]? NewLegendsIds { get; init; }
+    public int[]? NewRareRecruitsIds { get; init; }
 }
 
 public record NewCharacterCountDto
 {
-    public int NewLegendCount {get; set;}
-    public int NewRareRecruitCount {get; set;}
+    public int NewLegendCount { get; init; }
+    public int NewRareRecruitCount { get; init; }
 }
 
 public record RecruitableCharsDto
 {
-    public string Category {get; set;} = string.Empty;
-    public int[] Ids {get; set;} = [];
-    public int[]? RateBoosted {get; set;} = null;
+    public string Category { get; init; } = string.Empty;
+    public int[] Ids { get; init; } = [];
+    public int[]? RateBoosted { get; init; } = null;
 }
 
 public record StepsDto
 {
-    public int[] StepNumbers {get; set;} = [];
-    public string StepType {get; set;} = string.Empty;
-    public string[] LastPosterLabels {get; set;} = [];
-    public decimal[]? NewLegendRates {get; set;} = null;
-    public decimal[]? NewRareRecruitRates {get; set;} = null;
-    public int[]? Discount {get; set;} = null;
-    public int? AllPostersRedChance {get; set;} 
-    public int LegendPoolCount {get; set;}
-    public int? RareRecruitPoolCount {get; set;}
+    public int[] StepNumbers { get; init; } = [];
+    public string StepType { get; init; } = string.Empty;
+    public int LegendPoolCount { get; init; }
+    public int? RareRecruitPoolCount { get; init; }
+    public IEnumerable<CharacterRateDto> CharacterRates { get; init; } = [];
+}
+
+public record CharacterRateDto
+{
+    public int[] Ids { get; init; } = [];
+    public decimal[] Chances { get; init; } = [];
 }
 
 public record GiftsDto
 {
-    public string Item {get; set;} = string.Empty;
-    public int[] Steps {get; set;} = [];
+    public string Item { get; init; } = string.Empty;
+    public int[] Steps { get; init; } = [];
 }

@@ -2,27 +2,30 @@ using Npgsql;
 using Microsoft.EntityFrameworkCore;
 using crews_backend.Data;
 
-
+// --- WebApplicationBuilder Initialization -- 
 var builder = WebApplication.CreateBuilder(args);
 
-// DbContext with Postgres
+// --- PostgreSQL Data Source & Connection Pool Configuration ---
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-
 var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
 dataSourceBuilder.EnableDynamicJson(); 
 var dataSource = dataSourceBuilder.Build();
 
+//--- Dependency Injection/Service Registration --- 
 
-builder.Services.AddDbContext<AppDbContext>(options => 
-    options.UseNpgsql(dataSource));
+//Registers AppDbContext using Npgsql provider
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(dataSource));
 
-
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
+//Registers Controllers and configures System.Text.Json to serialize enums as strings
+builder.Services.AddControllers().AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
     });
+
+//Registers OpenAPI services for API documentation
 builder.Services.AddOpenApi();
+
+//Registers CORS policy for frontend dev servers
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowedFrontend",
@@ -32,25 +35,19 @@ builder.Services.AddCors(options =>
     );
 });
 
-builder.Services.AddResponseCompression(options =>
-{
-    options.EnableForHttps = true;
+//Registers HTTP Response Compression 
+builder.Services.AddResponseCompression(options =>options.EnableForHttps = true);
 
-});
-
+// --- Build WebApplication & Initialize DI Container  ---
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+// --- HTTP Request Pipeline (Middlewares) ---
 
+//Expose OpenAPI document in Development enivronment only
+if (app.Environment.IsDevelopment()) app.MapOpenApi();
 app.UseHttpsRedirection();
-
 app.UseCors("AllowedFrontend");
-
-app.UseAuthorization();
 app.UseResponseCompression();
+app.UseAuthorization();
 app.MapControllers();
-
 app.Run();

@@ -1,4 +1,3 @@
-using System.Net.Sockets;
 using crews_backend.DTOs;
 using crews_backend.Models;
 
@@ -6,10 +5,11 @@ namespace crews_backend.Extensions;
 
 public static class CharacterProjectionExtensions
 {
-    public static IQueryable<CharacterSummaryDto> CharacterSummaryDto(this IQueryable<Character> query)
+    public static CharacterSummaryDto ToSummaryDto(this Character c)
     {
-        return query.Select(c=> new CharacterSummaryDto
+        return new CharacterSummaryDto
         {
+            //Primitive scalar properties
             Id = c.Id,
             UnitType = c.UnitType,
             Name = c.Name,
@@ -22,49 +22,52 @@ public static class CharacterProjectionExtensions
             MaxHP = c.MaxHP,
             MaxATK = c.MaxATK, 
             MaxRCV = c.MaxRCV,
-            Family = new FamilyDto
+
+            //JSONB 1-to-1 Objects
+            Family = c.Family != null ? new FamilyDto
             {
-                Form1 = c.Family != null ? c.Family.Form1 : new List<string>(),
-                Form2 = c.Family != null ? c.Family.Form2 : null
-            },
-            Tags = new TagsDto
+                Form1 = c.Family.Form1 ?? [],
+                Form2 = c.Family.Form2 
+            } : new FamilyDto(),
+
+            Tags = c.Tags != null ? new TagsDto
             {
-                Form1 = (c.Tags != null && c.Tags.Form1 != null) ? c.Tags.Form1 : new List<string>(),
-                Form2 = c.Tags != null ? c.Tags.Form2 : null
-            },
+                Form1 = c.Tags.Form1 ?? [],
+                Form2 = c.Tags.Form2
+            }: new TagsDto(),
+            
+            //Primitive scaler properties
             PotentialAbilities = c.PotentialAbilities,
             HasLimitBreakPlus = c.HasLimitBreakPlus,
             HasRumbleLimitBreakPlus = c.HasRumbleLimitBreakPlus,
+            
             Evolution = (c.SuperEvolutionLink != null || c.PreEvolutionLink != null) 
                 ? new EvolutionDto
                 {
-                    PreEvoloutionId = c.PreEvolutionLink != null 
-                        ? c.PreEvolutionLink.PreEvolutionId 
-                        : null, 
+                    PreEvolutionId = c.PreEvolutionLink?.PreEvolutionId, 
                     SuperEvolution = c.SuperEvolutionLink != null 
                         ? new SuperEvolutionDetailsDto
                         {
                             Id = c.SuperEvolutionLink.SuperEvolutionId,
-                            Evolvers = c.SuperEvolutionLink.Evolvers
-                        }
-                        : null
+                            Evolvers = c.SuperEvolutionLink.Evolvers ?? []
+                        }: null
                 }: null,
-        UnitItems = c.ShopItems!
-            .Where(si => si.ItemType == ItemType.Unit)
-            .Select(si => new ShopItemDto
-            {
-                Shop = si.Shop.ToString(),
-                Price = si.Price,
-                Currency = si.Currency.ToString()
-            }).ToList(),
-        SkullItems = c.ShopItems!
-            .Where(si=> si.ItemType == ItemType.Skull)
-            .Select(si => new ShopItemDto
-            {
-                Shop = si.Shop.ToString(),
-                Price = si.Price,
-                Currency = si.Currency.ToString()
-            }).ToList()
-        });
+            UnitItems = (c.ShopEntries ?? [])
+                .Where(se => se.EntryType == ShopEntryType.Unit)
+                .Select(se => new ShopItemDto
+                {
+                    Shop = se.Shop.ToString(),
+                    Price = se.Price,
+                    Currency = se.Currency.ToString()
+                }).ToList(),
+            SkullItems = (c.ShopEntries ?? [])
+                .Where(se => se.EntryType == ShopEntryType.Skull)
+                .Select(se => new ShopItemDto
+                {
+                    Shop = se.Shop.ToString(),
+                    Price = se.Price,
+                    Currency = se.Currency.ToString()
+                }).ToList()
+        };
     } 
 }

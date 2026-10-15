@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using crews_backend.Data;
 using crews_backend.Extensions;
+using crews_backend.DTOs;
 
 namespace crews_backend.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-
 public class ShopsController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -17,22 +17,18 @@ public class ShopsController : ControllerBase
         _context = context;
     }
 
+    //Retrives all shop entries and groups them in four lists(Copies, Skulls, Items,Chests )
     [HttpGet]
     public async Task<IActionResult> GetAllShops()
     {
-        var hasItems = await _context.ShopItems.AnyAsync();
-        
-        if(!hasItems)
-        {
-            return NotFound("No Shop Items in the Db!");
-        }
-        
-        var response = await _context.ShopItems
+        var entries = await _context.ShopEntries
             .AsNoTracking()
-            .ToShopsDetailDtoAsync();
+            .Include(se => se.Character)
+            .Include(se => se.Item)
+            .ToListAsync();
 
-        return Ok(response);
-        
+        var catalog = entries.ToShopCatalogDto();
+
+        return Ok(catalog);
     }
 }
-
